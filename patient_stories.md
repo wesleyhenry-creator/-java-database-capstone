@@ -1,5 +1,6 @@
-As a patient, you can:
+## Patient User Stories
 
+As a patient, you can:
 View a list of doctors without logging in to explore options before registering
 Sign up using your email and password to book appointments
 Log into the portal to manage your bookings
