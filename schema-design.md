@@ -25,6 +25,5 @@
   "pharmacy": {
     "name": "Walgreens SF",
     "location": "Market Street"
-    "
   }
 }
