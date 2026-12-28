@@ -5,8 +5,9 @@
 - doctor_id: INT, Foreign Key → doctors(id)
 - patient_id: INT, Foreign Key → patients(id)
 - appointment_time: DATETIME, Not Null
+- prescriptions: INT, Foreign key → patients(id)
 - available_timeslots: DATETIME, Not Null
-- History_of_Appointments: DATETIME,
+- history_of_appointments: DATETIME,
 - status: INT (0 = Scheduled, 1 = Completed, 2 = Cancelled)
 
 ## MongoDB Collection Design
