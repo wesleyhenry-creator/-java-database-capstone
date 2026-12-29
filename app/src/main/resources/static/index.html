@@ -1,104 +1,187 @@
-<!-- index.html -->
-<!-- 
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
-Step-by-Step Explanation of `index.html`.
-This file allows users to select a role (Admin, Patient, Doctor) 
-and triggers modal-based login functionality.
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-1. Label the File
+    <meta name="description"
+          content="Clinic Management System - Secure access for administrators, doctors and patients.">
 
-   * Add a comment at the very top to identify the file as `index.html`. This helps developers stay organized.
+    <meta name="theme-color" content="#015c5d">
 
-2. Declare Document Type
+    <title>Clinic Management System | Welcome</title>
 
-   * Use the declaration for HTML5 so browsers know how to render the page correctly.
+    <link rel="icon"
+          type="image/x-icon"
+          th:href="@{/favicon.ico}">
 
-3. Start the HTML Document
+    <!-- Global and page-specific styles -->
+    <link rel="stylesheet"
+          th:href="@{/assets/css/style.css}">
 
-   * Begin the HTML structure and set the document language to English to improve accessibility and SEO `lang="en"`.
+    <link rel="stylesheet"
+          th:href="@{/assets/css/index.css}">
 
-4. Head Section (Metadata and Resources)
+    <!-- Shared frontend components -->
+    <script th:src="@{/js/util.js}" defer></script>
+    <script th:src="@{/js/render.js}" defer></script>
 
-   * Open the `<head>` section which contains settings and links that don’t show up visually.
+    <script th:src="@{/js/components/header.js}" defer></script>
+    <script th:src="@{/js/components/footer.js}" defer></script>
 
-5. Set Character Encoding
+</head>
 
-   * Specify UTF-8 encoding to support most global characters and symbols.
+<body>
 
-6. Set the Page Title
+<div class="container">
 
-   * Give the page a name (e.g., "Select Role") that appears on the browser tab.
+    <div class="wrapper">
 
-7. Add a Favicon
+        <!-- Application header -->
+        <header id="header"></header>
 
-   * Link to an icon (like a logo) that will appear in the browser tab from the address `href="../assets/images/logo/Logo.png"`
+        <!-- Main content -->
+        <main class="main-content">
 
-8. Link Stylesheets
+            <section class="welcome-section"
+                     aria-labelledby="page-title">
 
-   * Add a page-specific stylesheet for layout and design.
-   * Also include a global stylesheet for shared site-wide styles.
+                <div class="welcome-content">
 
-   HINT:
-      `<link rel="stylesheet" href="../assets/css/index.css">`
-      `<link rel="stylesheet" href="../assets/css/style.css">`
+                    <p class="welcome-label">
+                        CLINIC MANAGEMENT SYSTEM
+                    </p>
 
-9. Add JavaScript Files with `defer`
+                    <h1 id="page-title">
+                        Welcome to Our Clinic
+                    </h1>
 
-   * Link utility and rendering JavaScript files (e.g., `util.js`, `render.js`).
-   * Include scripts for rendering components like header and footer.
-   * Use the `defer` attribute so they load after the HTML is parsed.
+                    <p class="welcome-description">
+                        Manage your healthcare experience through
+                        our secure clinic management platform.
+                    </p>
 
-   HINT:
-      `<script src="../js/util.js" defer></script>`
-      `<script src="../js/render.js" defer></script>`
-      `<script src="../js/components/header.js" defer></script>`
-      `<script src="../js/components/footer.js" defer></script>`
-      
-10. Close the Head and Open the Body
+                    <h2 id="role-heading">
+                        Select Your Role
+                    </h2>
 
-    * Wrap up metadata and begin the visible page content.
+                    <p class="role-description">
+                        Choose your account type to continue.
+                    </p>
 
-11. Create a Container
+                    <!-- Role selection -->
+                    <div class="role-container"
+                         aria-labelledby="role-heading">
 
-    * Add a main container to hold all page elements and apply layout constraints.
+                        <button
+                                type="button"
+                                id="adminRole"
+                                class="role-btn"
+                                data-role="ADMIN"
+                                aria-haspopup="dialog">
 
-12. Use a Wrapper for Structure
+                                <span class="role-icon"
+                                      aria-hidden="true">
+                                    &#128100;
+                                </span>
 
-    * Inside the container, add a wrapper to group header, main, and footer sections logically.
+                            <span>Admin</span>
 
-13. Insert a Header Placeholder
+                        </button>
 
-    * Add a `div` that will be dynamically filled by JavaScript with the site’s header.
+                        <button
+                                type="button"
+                                id="doctorRole"
+                                class="role-btn"
+                                data-role="DOCTOR"
+                                aria-haspopup="dialog">
 
-14. Define the Main Section
+                                <span class="role-icon"
+                                      aria-hidden="true">
+                                    &#9877;
+                                </span>
 
-    * Use a semantic `<main>` tag to hold the central content of the page.
+                            <span>Doctor</span>
 
-15. Add a Heading for Role Selection
+                        </button>
 
-    * Display a heading like “Select Your Role” to instruct users.
+                        <button
+                                type="button"
+                                id="patientRole"
+                                class="role-btn"
+                                data-role="PATIENT"
+                                aria-haspopup="dialog">
 
-16. Add Buttons for Roles
+                                <span class="role-icon"
+                                      aria-hidden="true">
+                                    &#9829;
+                                </span>
 
-    * Create buttons for each role: Admin, Patient, and Doctor.
-    * Assign unique identifiers or `onclick` handlers to them as needed.
+                            <span>Patient</span>
 
-17. Insert a Footer Placeholder
+                        </button>
 
-    * Add a `div` that will be dynamically filled by JavaScript with the site’s footer.
+                    </div>
 
-18. Create a Modal Structure
+                </div>
 
-    * Add a modal overlay for popups (like login forms).
-    * Include a close button and an inner container for dynamic content.
+            </section>
 
-19. Load Page-Specific Logic Module
+        </main>
 
-    * Use a `<script type="module">` tag to load the role selection logic (e.g., `index.js`).
-    * Ensure it’s deferred so it doesn’t block HTML rendering.
+        <!-- Application footer -->
+        <footer id="footer"></footer>
 
-20. Close the Body and HTML Tags
+    </div>
 
-    * Properly close all opened tags to complete the document structure.
+</div>
 
- -->
+<!-- Login modal -->
+<div
+        id="modal"
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        aria-hidden="true"
+        hidden>
+
+    <div class="modal-content">
+
+        <button
+                type="button"
+                id="closeModal"
+                class="close"
+                aria-label="Close login window">
+
+            &times;
+
+        </button>
+
+        <!-- Login content is inserted by index.js -->
+        <div id="modal-body">
+
+            <h2 id="modal-title">
+                Account Login
+            </h2>
+
+            <p>
+                Select your role to continue.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Main page functionality -->
+<script
+        type="module"
+        th:src="@{/js/services/index.js}">
+</script>
+
+</body>
+
+</html>
