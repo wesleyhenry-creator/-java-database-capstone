@@ -11,32 +11,27 @@
 import { deleteDoctor } from "../services/doctorServices.js";
 import { getPatientData } from "../services/patientServices.js";
 
-
 /**
  * Safely create a text element.
  */
 function createInfoElement(tag, className, value) {
-
     const element = document.createElement(tag);
 
     element.classList.add(className);
-
     element.textContent = value ?? "Not available";
 
     return element;
 }
 
-
 /**
  * Create and return a doctor card.
  *
- * @param {Object} doctor Doctor information returned by the backend.
- * @returns {HTMLElement} Doctor card element.
+ * @param {Object} doctor
+ * @returns {HTMLElement}
  */
 export function createDoctorCard(doctor) {
 
     if (!doctor || typeof doctor !== "object") {
-
         throw new Error("Invalid doctor information supplied.");
     }
 
@@ -44,41 +39,34 @@ export function createDoctorCard(doctor) {
 
     // Main card.
     const card = document.createElement("article");
-
     card.classList.add("doctor-card");
 
-    // Preserve the backend identifier for API operations.
     if (doctor.id !== undefined && doctor.id !== null) {
         card.dataset.doctorId = String(doctor.id);
     }
 
     // Doctor information container.
     const infoDiv = document.createElement("div");
-
     infoDiv.classList.add("doctor-info");
 
-    // Doctor name.
     const name = createInfoElement(
         "h3",
         "doctor-name",
         doctor.name
     );
 
-    // Doctor specialization.
     const specialization = createInfoElement(
         "p",
         "doctor-specialization",
         doctor.specialization
     );
 
-    // Doctor email.
     const email = createInfoElement(
         "p",
         "doctor-email",
         doctor.email
     );
 
-    // Doctor availability.
     const availability = createInfoElement(
         "p",
         "doctor-availability",
@@ -87,7 +75,6 @@ export function createDoctorCard(doctor) {
             : doctor.availability
     );
 
-    // Append doctor information.
     infoDiv.append(
         name,
         specialization,
@@ -97,29 +84,33 @@ export function createDoctorCard(doctor) {
 
     // Action buttons container.
     const actionsDiv = document.createElement("div");
-
     actionsDiv.classList.add("card-actions");
 
-
+    // --------------------------------------------------
     // ADMIN: Delete doctor.
+    // --------------------------------------------------
+
     if (role === "admin") {
 
         const removeBtn = document.createElement("button");
 
         removeBtn.type = "button";
-
         removeBtn.classList.add("delete-btn");
-
         removeBtn.textContent = "Delete";
 
         removeBtn.addEventListener("click", async () => {
 
             const doctorId = doctor.id;
+            const token = localStorage.getItem("token");
 
             if (doctorId === undefined || doctorId === null) {
-
                 alert("Cannot delete doctor: missing doctor ID.");
+                return;
+            }
 
+            if (!token) {
+                alert("Your admin session has expired. Please log in again.");
+                logoutIfAvailable();
                 return;
             }
 
@@ -131,28 +122,32 @@ export function createDoctorCard(doctor) {
                 return;
             }
 
-            const token = localStorage.getItem("token");
-
-            if (!token) {
-
-                alert("Your session has expired. Please log in again.");
-
-                logoutIfAvailable();
-
-                return;
-            }
-
             try {
 
                 removeBtn.disabled = true;
-
                 removeBtn.textContent = "Deleting...";
 
-                // The service handles the Spring Boot API request.
-                await deleteDoctor(doctorId, token);
+                // Send the deletion request to the backend.
+                const result = await deleteDoctor(doctorId, token);
 
-                // Remove card only after successful deletion.
-                card.remove();
+                // Only remove the card when the backend confirms success.
+                if (result && result.success) {
+
+                    card.remove();
+
+                    alert(
+                        result.message || "Doctor deleted successfully."
+                    );
+
+                } else {
+
+                    alert(
+                        result?.message || "Unable to delete doctor."
+                    );
+
+                    removeBtn.disabled = false;
+                    removeBtn.textContent = "Delete";
+                }
 
             } catch (error) {
 
@@ -163,25 +158,23 @@ export function createDoctorCard(doctor) {
                 );
 
                 removeBtn.disabled = false;
-
                 removeBtn.textContent = "Delete";
             }
-
         });
 
         actionsDiv.appendChild(removeBtn);
     }
 
-
+    // --------------------------------------------------
     // PATIENT: Not logged in.
+    // --------------------------------------------------
+
     else if (role === "patient") {
 
         const bookNow = document.createElement("button");
 
         bookNow.type = "button";
-
         bookNow.classList.add("book-btn");
-
         bookNow.textContent = "Book Now";
 
         bookNow.addEventListener("click", () => {
@@ -190,58 +183,57 @@ export function createDoctorCard(doctor) {
 
             document.dispatchEvent(
                 new CustomEvent("open-login-modal", {
-                    detail: { role: "patient" }
+                    detail: {
+                        role: "patient"
+                    }
                 })
             );
-
         });
 
         actionsDiv.appendChild(bookNow);
     }
 
-
+    // --------------------------------------------------
     // LOGGED-IN PATIENT: Can book appointments.
+    // --------------------------------------------------
+
     else if (role === "loggedPatient") {
 
         const bookNow = document.createElement("button");
 
         bookNow.type = "button";
-
         bookNow.classList.add("book-btn");
-
         bookNow.textContent = "Book Now";
 
-        bookNow.addEventListener("click", async (event) => {
+        bookNow.addEventListener("click", async () => {
 
             const token = localStorage.getItem("token");
 
             if (!token) {
 
-                alert("Your session has expired. Please log in again.");
+                alert(
+                    "Your session has expired. Please log in again."
+                );
 
                 logoutIfAvailable();
-
                 return;
             }
 
             try {
 
                 bookNow.disabled = true;
-
                 bookNow.textContent = "Loading...";
 
-                // Retrieve the authenticated patient's details.
+                // Retrieve authenticated patient information.
                 const patientData = await getPatientData(token);
 
                 if (!patientData) {
-
                     throw new Error(
                         "Unable to retrieve patient information."
                     );
                 }
 
-                // Notify the booking component.
-                // The booking component will display the overlay.
+                // Notify the booking component to open the booking overlay.
                 document.dispatchEvent(
                     new CustomEvent("open-doctor-booking", {
                         detail: {
@@ -257,21 +249,19 @@ export function createDoctorCard(doctor) {
                 console.error("Unable to start booking:", error);
 
                 alert(
-                    error.message || "Unable to start appointment booking."
+                    error.message ||
+                    "Unable to start appointment booking."
                 );
 
             } finally {
 
                 bookNow.disabled = false;
-
                 bookNow.textContent = "Book Now";
             }
-
         });
 
         actionsDiv.appendChild(bookNow);
     }
-
 
     // Final card assembly.
     card.append(
@@ -282,14 +272,12 @@ export function createDoctorCard(doctor) {
     return card;
 }
 
-
 /**
- * Safely handle expired sessions.
+ * Handle expired sessions.
  */
 function logoutIfAvailable() {
 
     localStorage.removeItem("token");
-
     localStorage.removeItem("userRole");
 
     window.location.href = "/";

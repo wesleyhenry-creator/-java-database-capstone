@@ -1,58 +1,170 @@
-/*
-  Import the openModal function to handle showing login popups/modals
-  Import the base API URL from the config file
-  Define constants for the admin and doctor login API endpoints using the base URL
+/**
+ * index.js
+ *
+ * Handles role-based login for Admin and Doctor.
+ */
 
-  Use the window.onload event to ensure DOM elements are available after page load
-  Inside this function:
-    - Select the "adminLogin" and "doctorLogin" buttons using getElementById
-    - If the admin login button exists:
-        - Add a click event listener that calls openModal('adminLogin') to show the admin login modal
-    - If the doctor login button exists:
-        - Add a click event listener that calls openModal('doctorLogin') to show the doctor login modal
+// Import required modules.
+import { openModal } from "../components/modals.js";
+import { API_BASE_URL } from "../config.js";
 
+// API endpoints.
+const ADMIN_API = `${API_BASE_URL}/admin`;
+const DOCTOR_API = `${API_BASE_URL}/doctor/login`;
 
-  Define a function named adminLoginHandler on the global window object
-  This function will be triggered when the admin submits their login credentials
+/**
+ * Store the selected user role.
+ *
+ * This uses the same localStorage key expected by header.js.
+ *
+ * @param {string} role
+ */
+function selectRole(role) {
+    localStorage.setItem("userRole", role);
+}
 
-  Step 1: Get the entered username and password from the input fields
-  Step 2: Create an admin object with these credentials
+/**
+ * Retrieve the token from the server response.
+ *
+ * @param {Object} data
+ * @returns {string|null}
+ */
+function getToken(data) {
+    return data?.token || data?.accessToken || null;
+}
 
-  Step 3: Use fetch() to send a POST request to the ADMIN_API endpoint
-    - Set method to POST
-    - Add headers with 'Content-Type: application/json'
-    - Convert the admin object to JSON and send in the body
+/**
+ * Handle Admin login.
+ *
+ * Reads the username and password, sends them to the backend,
+ * and stores the returned authentication token.
+ */
+async function adminLoginHandler() {
+    const username = document.getElementById("username")?.value.trim();
+    const password = document.getElementById("password")?.value;
+    localStorage.setItem("token", token);
+    window.selectRole("admin");
 
-  Step 4: If the response is successful:
-    - Parse the JSON response to get the token
-    - Store the token in localStorage
-    - Call selectRole('admin') to proceed with admin-specific behavior
+    if (!username || !password) {
+        alert("Please enter your username and password.");
+        return;
+    }
 
-  Step 5: If login fails or credentials are invalid:
-    - Show an alert with an error message
+    const admin = {
+        username,
+        password
+    };
 
-  Step 6: Wrap everything in a try-catch to handle network or server errors
-    - Show a generic error message if something goes wrong
+    try {
+        const response = await fetch(ADMIN_API, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(admin)
+        });
 
+        if (!response.ok) {
+            alert("Invalid credentials!");
+            return;
+        }
 
-  Define a function named doctorLoginHandler on the global window object
-  This function will be triggered when a doctor submits their login credentials
+        const data = await response.json();
+        const token = getToken(data);
 
-  Step 1: Get the entered email and password from the input fields
-  Step 2: Create a doctor object with these credentials
+        if (!token) {
+            throw new Error("The server did not return an authentication token.");
+        }
 
-  Step 3: Use fetch() to send a POST request to the DOCTOR_API endpoint
-    - Include headers and request body similar to admin login
+        localStorage.setItem("token", token);
+        selectRole("admin");
 
-  Step 4: If login is successful:
-    - Parse the JSON response to get the token
-    - Store the token in localStorage
-    - Call selectRole('doctor') to proceed with doctor-specific behavior
+        window.location.href = "/adminDashboard";
 
-  Step 5: If login fails:
-    - Show an alert for invalid credentials
+    } catch (error) {
+        console.error("Admin login error:", error);
+        alert("Unable to log in. Please try again.");
+    }
+}
 
-  Step 6: Wrap in a try-catch block to handle errors gracefully
-    - Log the error to the console
-    - Show a generic error message
-*/
+/**
+ * Handle Doctor login.
+ *
+ * Reads the doctor's email and password, sends them to the backend,
+ * and stores the returned authentication token.
+ */
+async function doctorLoginHandler() {
+    const email = document.getElementById("email")?.value.trim();
+    const password = document.getElementById("password")?.value;
+    localStorage.setItem("token", token);
+    window.selectRole("doctor");
+
+    if (!email || !password) {
+        alert("Please enter your email and password.");
+        return;
+    }
+
+    const doctor = {
+        email,
+        password
+    };
+
+    try {
+        const response = await fetch(DOCTOR_API, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(doctor)
+        });
+
+        if (!response.ok) {
+            alert("Invalid credentials!");
+            return;
+        }
+
+        const data = await response.json();
+        const token = getToken(data);
+
+        if (!token) {
+            throw new Error("The server did not return an authentication token.");
+        }
+
+        localStorage.setItem("token", token);
+        selectRole("doctor");
+
+        window.location.href = "/doctorDashboard";
+
+    } catch (error) {
+        console.error("Doctor login error:", error);
+        alert("Unable to log in. Please try again.");
+    }
+}
+
+/**
+ * Attach login button event listeners after the page loads.
+ */
+window.addEventListener("load", () => {
+
+    // Admin login modal.
+    const adminBtn = document.getElementById("adminLogin");
+
+    if (adminBtn) {
+        adminBtn.addEventListener("click", () => {
+            openModal("adminLogin");
+        });
+    }
+
+    // Doctor login modal.
+    const doctorBtn = document.getElementById("doctorLogin");
+
+    if (doctorBtn) {
+        doctorBtn.addEventListener("click", () => {
+            openModal("doctorLogin");
+        });
+    }
+});
+
+// Make login handlers accessible to HTML modal buttons.
+window.adminLoginHandler = adminLoginHandler;
+window.doctorLoginHandler = doctorLoginHandler;
